@@ -1,0 +1,5 @@
+mujoco==3.5.0
+numpy
+pillow
+imageio[ffmpeg]
+huggingface_hub
