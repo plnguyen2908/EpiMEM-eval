@@ -53,6 +53,15 @@ Sizes: everything 17 GB (history 9.5 GB, tests 6.2 GB, dev 1.1 GB, shared assets
 You get `data/assets/` (meshes and textures shared by all scenes) and one folder per episode in
 `data/episodes/<split>/<episode>/`.
 
+Every episode was also recorded when it was generated (a scripted robot doing the task successfully).
+Add `--videos` and/or `--actions` to get those recordings, see "Recorded episodes" below. They are large
+(videos 182 GB, actions 59 GB for all 850), so pick splits and tasks:
+
+```bash
+python scripts/download.py --splits dev_same_map --videos --actions          # 25 dev episodes, everything
+python scripts/download.py --splits fine_tuning --tasks set_table --videos   # one task's history videos
+```
+
 ## 3. Look at an episode
 
 ```bash
@@ -61,7 +70,29 @@ python scripts/view.py data/episodes/dev_same_map/<episode> --image a.png   # to
 python scripts/view.py data/episodes/dev_same_map/<episode>                 # interactive MuJoCo viewer (needs a screen)
 ```
 
-## 4. Evaluate a policy
+## 4. Recorded episodes: two ways to look at them
+
+**A. Watch the videos** (`--videos`). Each episode gets `recording/nav_rgb.mp4` and `recording/wrist_rgb.mp4`
+(open them in any player) plus depth videos. To see all four in one video:
+
+```bash
+python scripts/watch.py data/episodes/dev_same_map/<episode> --speed 4     # -> <episode>_cameras.mp4
+```
+
+**B. Re-run the actions in MuJoCo** (`--actions`). Loads the scene and applies the recorded commands step by
+step, so you can watch from any angle, render new cameras, or change things and see what happens:
+
+```bash
+python scripts/replay.py data/episodes/dev_same_map/<episode> --viewer           # live, needs a screen
+python scripts/replay.py data/episodes/dev_same_map/<episode> --video replay.mp4  # render the robot cameras
+```
+
+It prints the task score at the end. All 50 dev episodes replay to success (checked). In Python,
+`epimem_eval.recording` reads the videos (`read_rgb`, `read_depth`) and actions (`load_actions`), and
+`policy_actions(env, actions, hz=10)` turns the recorded commands into the 11-number action format below,
+e.g. as training targets.
+
+## 5. Evaluate a policy
 
 Check the setup with the built-in policy that does nothing (it should score 0):
 
@@ -142,10 +173,9 @@ Do not read the MuJoCo model/state, the room cameras in the scene (`history_*_wa
 
 EpiMem is about using past experience in the same house. `task.json` in each same-map episode lists
 `memory_history_episodes`: the earlier episodes of the same task in the same house. Each entry's `id` is a
-folder in `data/episodes/fine_tuning/`, so you can load that past scene the same way. The recorded robot camera
-streams and actions of those episodes are in the Hugging Face dataset
-[`plnguyen2908/cross-episodic-sim`](https://huggingface.co/datasets/plnguyen2908/cross-episodic-sim)
-(`episodes/fine_tuning/`). New-map episodes have no history.
+folder in `data/episodes/fine_tuning/`, so you can load that past scene the same way, and its recorded
+camera videos and actions come with `download.py --splits fine_tuning --videos --actions`.
+New-map episodes have no history.
 
 ## Python API
 
