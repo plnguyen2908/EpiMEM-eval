@@ -22,6 +22,9 @@ A mobile manipulator (Franka arm + Robotiq gripper on a holonomic base) does hou
 | `test_same_map` | 200 (40 per task) | the same houses as the history (memory) episodes |
 | `test_new_map` | 100 (20 per task) | new houses, never seen |
 | `dev_same_map`, `dev_new_map` | 25 each | for trying things out; do not report these |
+| `fine_tuning` | 500 (100 per task) | the history episodes: the memory of the same-map tests, and training data |
+
+These are all 850 episodes of the v4 dataset.
 
 Every episode has a 900 s simulated-time limit.
 
@@ -39,13 +42,14 @@ On a server without a screen, rendering uses EGL (`MUJOCO_GL=egl`, set automatic
 
 ## 2. Download the data
 
-> **Status:** the data upload to Hugging Face is in progress; `download.py` will fail until it is finished.
-
 ```bash
-python scripts/download.py                          # all splits into ./data
+python scripts/download.py                          # all 850 episodes into ./data
 python scripts/download.py --splits dev_same_map    # just the 25 dev episodes, to start
+python scripts/download.py --splits test_same_map test_new_map   # only the test sets
 ```
 
+Sizes: everything 17 GB (history 9.5 GB, tests 6.2 GB, dev 1.1 GB, shared assets 0.4 GB), from
+[`plnguyen2908/EpiMEM-eval`](https://huggingface.co/datasets/plnguyen2908/EpiMEM-eval).
 You get `data/assets/` (meshes and textures shared by all scenes) and one folder per episode in
 `data/episodes/<split>/<episode>/`.
 
@@ -137,8 +141,9 @@ Do not read the MuJoCo model/state, the room cameras in the scene (`history_*_wa
 ## Memory (optional)
 
 EpiMem is about using past experience in the same house. `task.json` in each same-map episode lists
-`memory_history_episodes`: the earlier episodes of the same task in the same house. Their recorded robot
-camera streams and actions are in the Hugging Face dataset
+`memory_history_episodes`: the earlier episodes of the same task in the same house. Each entry's `id` is a
+folder in `data/episodes/fine_tuning/`, so you can load that past scene the same way. The recorded robot camera
+streams and actions of those episodes are in the Hugging Face dataset
 [`plnguyen2908/cross-episodic-sim`](https://huggingface.co/datasets/plnguyen2908/cross-episodic-sim)
 (`episodes/fine_tuning/`). New-map episodes have no history.
 

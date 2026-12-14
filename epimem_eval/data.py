@@ -3,7 +3,7 @@ import subprocess
 from pathlib import Path
 
 HF_REPO = 'plnguyen2908/EpiMEM-eval'
-SPLITS = ('test_same_map', 'test_new_map', 'dev_same_map', 'dev_new_map')
+SPLITS = ('test_same_map', 'test_new_map', 'dev_same_map', 'dev_new_map', 'fine_tuning')
 
 
 def download(root='data', splits=SPLITS, repo=HF_REPO, revision='main'):
